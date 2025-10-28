@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+   <div class="title">{{ title2 }}</div>
+
+   <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:stretch;margin-bottom:20px;">
+      <div class="form-container" style="flex:1;min-width:200px;text-align:center;">
+         <h3>Proveedores</h3>
+         <p style="font-size:2.2rem;margin:10px 0;" id="supplier-count">{{ supplier_count }}</p>
+         <a class="btn blue" href="{% url 'core:supplier_list' %}">Ver todos</a>
+      </div>
+      <div class="form-container" style="flex:1;min-width:200px;text-align:center;">
+         <h3>Clientes</h3>
+         <p style="font-size:2.2rem;margin:10px 0;" id="customer-count">{{ customer_count }}</p>
+         <a class="btn blue" href="{% url 'core:customer_list' %}">Ver todos</a>
+      </div>
+   </div>
+
+   <div style="display:flex;gap:20px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:300px;" class="table-container">
+         <h4>Últimos proveedores</h4>
+         <table class="styled-table" id="suppliers-table">
+            <thead><tr><th>Nombre</th><th>RUC</th></tr></thead>
+            <tbody>
+               {% for s in recent_suppliers %}
+               <tr>
+                  <td><a href="{% url 'core:supplier_detail' s.id %}">{{ s.name }}</a></td>
+                  <td>{{ s.ruc }}</td>
+               </tr>
+               {% empty %}
+               <tr><td colspan="2">No hay proveedores aún.</td></tr>
+               {% endfor %}
+            </tbody>
+         </table>
+      </div>
+
+      <div style="flex:1;min-width:300px;" class="table-container">
+         <h4>Últimos clientes</h4>
+         <table class="styled-table" id="customers-table">
+            <thead><tr><th>Nombre</th><th>DNI</th></tr></thead>
+            <tbody>
+               {% for c in recent_customers %}
+               <tr>
+                  <td><a href="{% url 'core:customer_detail' c.id %}">{{ c.first_name }} {{ c.last_name }}</a></td>
+                  <td>{{ c.dni }}</td>
+               </tr>
+               {% empty %}
+               <tr><td colspan="2">No hay clientes aún.</td></tr>
+               {% endfor %}
+            </tbody>
+         </table>
+      </div>
+   </div>
+
+   <!-- Script para refrescar datos cada X segundos -->
+   <script>
+      const fetchHomeData = () => {
+         fetch('{% url "core:home_data" %}')
+            .then(resp => resp.json())
+            .then(data => {
+               document.getElementById('supplier-count').textContent = data.supplier_count;
+               document.getElementById('customer-count').textContent = data.customer_count;
+
+               const sBody = document.querySelector('#suppliers-table tbody');
+               sBody.innerHTML = '';
+               if (data.recent_suppliers.length === 0) {
+                  sBody.innerHTML = '<tr><td colspan="2">No hay proveedores aún.</td></tr>';
+               } else {
+                  data.recent_suppliers.slice(0,5).forEach(s => {
+                     const tr = document.createElement('tr');
+                     tr.innerHTML = `<td><a href='/supplier_detail/${s.id}/'>${s.name}</a></td><td>${s.ruc}</td>`;
+                     sBody.appendChild(tr);
+                  });
+               }
+
+               const cBody = document.querySelector('#customers-table tbody');
+               cBody.innerHTML = '';
+               if (data.recent_customers.length === 0) {
+                  cBody.innerHTML = '<tr><td colspan="2">No hay clientes aún.</td></tr>';
+               } else {
+                  data.recent_customers.slice(0,5).forEach(c => {
+                     const tr = document.createElement('tr');
+                     tr.innerHTML = `<td><a href='/customer_detail/${c.id}/'>${c.first_name} ${c.last_name}</a></td><td>${c.dni}</td>`;
+                     cBody.appendChild(tr);
+                  });
+               }
+            })
+            .catch(err => console.error('No se pudo cargar datos de inicio:', err));
+      };
+
+      // Refrescar al cargar y cada 10 segundos
+      fetchHomeData();
+      setInterval(fetchHomeData, 10000);
+   </script>
+
+</div>
+{% endblock content %}

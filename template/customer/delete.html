@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div class="form-container">
+    <form method="POST">
+      {% csrf_token %}
+      <h1 class="title">{{ title2 }}</h1>
+      <h2>¿Desea eliminar el cliente?
+        <span>{{ customer.id }} - {{ customer.get_full_name }}</span>
+      </h2>
+      <div>
+        <button class="btn blue" type="submit">Eliminar</button>
+        <a class="btn red" href="{% url 'core:customer_list' %}">Regresar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}
